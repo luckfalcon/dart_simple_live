@@ -119,8 +119,8 @@ jobs:
             simple_live_app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
             simple_live_app/build/app/outputs/flutter-apk/app-x86_64-release.apk
 
-  # iOS 和 macOS 独立于 Android；Android 签名失败不会影响这两个平台。
-  build-ios-macos:
+  # iOS 独立于 Android；Android 签名失败不会影响 iOS。
+  build-ios:
     runs-on: macos-15-intel
     permissions:
       contents: write
@@ -138,9 +138,6 @@ jobs:
           channel: stable
           flutter-version-file: simple_live_app/.fvmrc
           cache: true
-
-      - name: Enable Flutter Desktop
-        run: flutter config --enable-macos-desktop
 
       - name: Restore packages
         run: |
@@ -166,23 +163,7 @@ jobs:
           name: ios
           path: simple_live_app/build/ios/iphoneos/ios_no_sign.ipa
 
-      - name: Install flutter_distributor
-        run: dart pub global activate flutter_distributor
-
-      - name: Build MacOS
-        run: |
-          cd simple_live_app
-          flutter_distributor package --platform macos --targets dmg,zip --skip-clean
-
-      - name: Upload MacOS to Artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: mac
-          path: |
-            simple_live_app/build/dist/*/*.dmg
-            simple_live_app/build/dist/*/*.zip
-
-      - run: echo "🍏 iOS/macOS job status is ${{ job.status }}."
+      - run: echo "🍏 iOS job status is ${{ job.status }}."
 
   # 打包Linux
   build-linux:
